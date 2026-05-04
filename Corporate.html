@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Financial Ratio Learning Tool</title>
+<style>
+:root{--bg:#ffffff;--card:#f5f5f5;--muted:#555;--accent:#7c3aed;--border:#e5e7eb;--highlight:#7c3aed}
+body{font-family:Inter,system-ui,Arial;margin:0;background:var(--bg);color:#111}
+.wrap{max-width:1100px;margin:40px auto;padding:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.card{background:var(--card);padding:16px;border-radius:12px}
+td{padding:8px 6px;font-size:13px; position:relative;}
+input{width:100%;padding:6px;border-radius:6px;border:1px solid var(--border)}
+/* Left bar highlight */
+.highlight td{background:transparent}
+.highlight input{background:#fff}
+tr.highlight td:first-child{position:relative;}
+tr.highlight td:first-child::before{
+ content:"";
+ position:absolute;
+ left:-6px; top:2px; bottom:2px; width:4px; border-radius:4px;
+ background:var(--highlight);
+}
+tr.highlight td{color:#111}
+tr.highlight td:first-child{font-weight:600}
+.panel{margin-top:40px;background:white;padding:24px;border-radius:16px;box-shadow:0 8px 25px rgba(0,0,0,0.08);max-width:620px;margin-left:auto;margin-right:auto}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);font-size:14px;background:#fafafa;cursor:pointer;margin-bottom:12px}
+.value{font-size:22px;font-weight:700;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2>Financial Ratios Explorer</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>Income Statement</h3>
+<table>
+<tr id="row_revenue"><td>Revenue</td><td><input id="revenue" value="200"></td></tr>
+<tr id="row_cogs"><td>- COGS</td><td><input id="cogs" value="40"></td></tr>
+<tr id="row_gross"><td><b>= Gross</b></td><td id="gross"></td></tr>
+<tr id="row_opex"><td>- OPEX</td><td><input id="opex" value="90"></td></tr>
+<tr id="row_ebitda"><td><b>= EBITDA</b></td><td id="ebitda"></td></tr>
+<tr id="row_dep"><td>- Depreciation</td><td><input id="dep" value="10"></td></tr>
+<tr id="row_ebit"><td><b>= EBIT</b></td><td id="ebit"></td></tr>
+<tr id="row_interest"><td>- Interest</td><td><input id="interest" value="5"></td></tr>
+<tr id="row_ebt"><td><b>= EBT</b></td><td id="ebt"></td></tr>
+<tr id="row_tax"><td>- Tax</td><td><input id="tax" value="10"></td></tr>
+<tr id="row_netIncome"><td><b>= Net Income</b></td><td id="netIncome"></td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Cash Flow</h3>
+<table>
+<tr><td colspan="2"><b>Operating</b></td></tr>
+<tr id="row_cf_ni"><td>Net Income</td><td id="cf_ni"></td></tr>
+<tr id="row_wc_ar"><td>Δ AR</td><td><input id="wc_ar" value="-2"></td></tr>
+<tr id="row_wc_inv"><td>Δ Inventory</td><td><input id="wc_inv" value="-1"></td></tr>
+<tr id="row_wc_ap"><td>Δ AP</td><td><input id="wc_ap" value="2"></td></tr>
+<tr id="row_dep_cf"><td>Depreciation</td><td id="cf_dep"></td></tr>
+<tr id="row_cfo"><td><b>= CFO</b></td><td id="cfo"></td></tr>
+
+<tr><td colspan="2"><b>Investing</b></td></tr>
+<tr id="row_capex"><td>Capex</td><td><input id="capex" value="-8"></td></tr>
+<tr id="row_cfi"><td><b>= CFI</b></td><td id="cfi"></td></tr>
+
+<tr><td colspan="2"><b>Financing</b></td></tr>
+<tr id="row_debt"><td>Debt Change</td><td><input id="debt_cf" value="0"></td></tr>
+<tr id="row_div"><td>Dividends</td><td><input id="div" value="-2"></td></tr>
+<tr id="row_cff"><td><b>= CFF</b></td><td id="cff"></td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3>Balance Sheet</h3>
+<table>
+
+<tr><td colspan="2"><b>Assets</b></td></tr>
+<tr><td colspan="2" style="color:#666;font-weight:600">Current Assets</td></tr>
+<tr id="row_cash"><td>Cash & Equivalents</td><td><input id="cash" value="30"></td></tr>
+<tr id="row_ar"><td>Accounts Receivable</td><td><input id="ar" value="25"></td></tr>
+<tr id="row_inventory"><td>Inventory</td><td><input id="inventory" value="60"></td></tr>
+<tr id="row_other_ca"><td>Other Current Assets</td><td><input id="other_ca" value="10"></td></tr>
+<tr id="row_current_assets"><td><b>= Current Assets</b></td><td id="current_assets"></td></tr>
+
+<tr><td colspan="2" style="color:#666;font-weight:600">Non-Current Assets</td></tr>
+<tr id="row_ppe"><td>PP&E</td><td><input id="ppe" value="10"></td></tr>
+<tr id="row_intangibles"><td>Intangibles</td><td><input id="intangibles" value="5"></td></tr>
+<tr id="row_other_nca"><td>Other Non-Current</td><td><input id="other_nca" value="5"></td></tr>
+<tr id="row_nca_total"><td><b>= Non-Current Assets</b></td><td id="nca_total"></td></tr>
+
+<tr id="row_assets"><td><b>= Total Assets</b></td><td id="assets_total"></td></tr>
+
+<tr><td colspan="2"><b>Liabilities</b></td></tr>
+<tr><td colspan="2" style="color:#666;font-weight:600">Current Liabilities</td></tr>
+<tr id="row_ap"><td>Accounts Payable</td><td><input id="ap" value="20"></td></tr>
+<tr id="row_other_cl"><td>Other Current Liabilities</td><td><input id="other_cl" value="5"></td></tr>
+<tr id="row_cl_total"><td><b>= Current Liabilities</b></td><td id="cl_total"></td></tr>
+
+<tr><td colspan="2" style="color:#666;font-weight:600">Non-Current Liabilities</td></tr>
+<tr id="row_debt_bs"><td>Debt</td><td><input id="debt" value="80"></td></tr>
+<tr id="row_other_ncl"><td>Other Non-Current</td><td><input id="other_ncl" value="10"></td></tr>
+<tr id="row_ncl_total"><td><b>= Non-Current Liabilities</b></td><td id="ncl_total"></td></tr>
+
+<tr id="row_liabilities"><td><b>= Total Liabilities</b></td><td id="liabilities_total"></td></tr>
+
+<tr><td colspan="2"><b>Equity</b></td></tr>
+<tr id="row_equity"><td>Equity</td><td><input id="equity" value="70"></td></tr>
+
+</table>
+</div>
+
+</div>
+
+
+
+<div class="panel">
+<div style="font-weight:600;margin-bottom:6px">Select a ratio</div>
+<select id="ratioSelect" onchange="showRatio()"></select>
+<div id="formula" style="margin-top:10px;font-size:14px;color:#333;white-space:pre-line"></div>
+<div id="value" class="value" style="margin-top:8px"></div>
+<div id="definition" style="margin-top:12px;color:#666;font-size:13px;line-height:1.4"></div>
+</div>
+
+</div>
+
+<script>
+function recalc(){
+ const revenue=+revenueEl.value;
+ const cogs=+cogsEl.value;
+ const opex=+opexEl.value;
+ const dep=+depEl.value;
+ const interest=+interestEl.value;
+ const tax=+taxEl.value;
+
+ const gross=revenue-cogs;
+ const ebitda=gross-opex;
+ const ebit=ebitda-dep;
+ const ebt=ebit-interest;
+ const ni=ebt-tax;
+
+ grossEl.innerText=gross;
+ ebitdaEl.innerText=ebitda;
+ ebitEl.innerText=ebit;
+ ebtEl.innerText=ebt;
+ netIncomeEl.innerText=ni;
+
+ const wc=+wc_ar.value + +wc_inv.value + +wc_ap.value;
+ const cfoVal=ni+dep+wc;
+ const cfiVal=+capex.value;
+ const cffVal=+debt_cf.value + +div.value;
+
+ // Balance Sheet calculations
+ const currentAssets = +cashEl.value + +arEl.value + +inventoryEl.value + +otherCaEl.value;
+ const nca = +ppeEl.value + +intangiblesEl.value + +otherNcaEl.value;
+ const assetsTotal = currentAssets + nca;
+
+ const cl = +apEl.value + +otherClEl.value;
+ const ncl = +debtEl.value + +otherNclEl.value;
+ const liabilitiesTotal = cl + ncl;
+
+ currentAssetsEl.innerText = currentAssets;
+ ncaTotalEl.innerText = nca;
+ assetsTotalEl.innerText = assetsTotal;
+ clTotalEl.innerText = cl;
+ nclTotalEl.innerText = ncl;
+ liabilitiesTotalEl.innerText = liabilitiesTotal;
+
+ cfNiEl.innerText=ni;
+ cfDepEl.innerText=dep;
+ cfoEl.innerText=cfoVal;
+ cfiEl.innerText=cfiVal;
+ cffEl.innerText=cffVal;
+}
+
+function clearHighlight(){
+ document.querySelectorAll('tr').forEach(r=>r.classList.remove('highlight'));
+}
+
+const ratios={
+ "Profitability":{
+  gross_margin:{label:"Gross Margin",symbol:"Gross Profit / Revenue",definition:"Measures how much of revenue remains after direct production costs. Higher means better cost efficiency.",calc:v=>v.gross/v.revenue,formula:v=>`${v.gross} / ${v.revenue}`,fields:["row_gross","row_revenue"]},
+  op_margin:{label:"Operating Margin",symbol:"EBIT / Revenue",definition:"Shows operating efficiency before financing and taxes.",calc:v=>v.ebit/v.revenue,formula:v=>`${v.ebit} / ${v.revenue}`,fields:["row_ebit","row_revenue"]},
+  net_margin:{label:"Net Margin",symbol:"Net Income / Revenue",definition:"Indicates overall profitability after all expenses.",calc:v=>v.ni/v.revenue,formula:v=>`${v.ni} / ${v.revenue}`,fields:["row_netIncome","row_revenue"]},
+  ebitda_margin:{label:"EBITDA Margin",symbol:"EBITDA / Revenue",definition:"Measures operating performance excluding non-cash and financing items.",calc:v=>v.ebitda/v.revenue,formula:v=>`${v.ebitda} / ${v.revenue}`,fields:["row_ebitda","row_revenue"]},
+  roa:{label:"ROA",symbol:"Net Income / Assets",definition:"Shows how efficiently assets generate profit.",calc:v=>v.ni/v.assets,formula:v=>`${v.ni} / ${v.assets}`,fields:["row_netIncome","row_assets"]},
+  roe:{label:"ROE",symbol:"Net Income / Equity",definition:"Measures return generated on shareholders' equity.",calc:v=>v.ni/v.equity,formula:v=>`${v.ni} / ${v.equity}`,fields:["row_netIncome","row_equity"]},
+  ros:{label:"Return on Sales (ROS)",symbol:"EBIT / (Revenue - COGS)",definition:"Indicates profitability from core operations per unit of sales.",calc:v=>v.ebit/(v.revenue - (+cogsEl.value)),formula:v=>`${v.ebit} / (${v.revenue} - ${+cogsEl.value})`,fields:["row_ebit","row_revenue","row_cogs"]}
+ },
+ "Leverage":{
+  debt_equity:{label:"Debt / Equity",symbol:"Debt / Equity",definition:"Measures financial leverage and reliance on debt vs equity.",calc:v=>v.debt/v.equity,formula:v=>`${v.debt} / ${v.equity}`,fields:["row_debt_bs","row_equity"]},
+  debt_assets:{label:"Debt / Assets",symbol:"Debt / Assets",definition:"Indicates the proportion of assets financed by debt.",calc:v=>v.debt/v.assets,formula:v=>`${v.debt} / ${v.assets}`,fields:["row_debt_bs","row_assets"]},
+  debt_ebitda:{label:"Debt / EBITDA",symbol:"Debt / EBITDA",definition:"Shows how many years of EBITDA are needed to repay debt.",calc:v=>v.debt/v.ebitda,formula:v=>`${v.debt} / ${v.ebitda}`,fields:["row_debt_bs","row_ebitda"]}
+ },
+ "Coverage":{
+  icr:{label:"Interest Coverage",symbol:"EBITDA / Interest",definition:"Measures ability to cover interest payments with earnings.",calc:v=>v.ebitda/v.interest,formula:v=>`${v.ebitda} / ${v.interest}`,fields:["row_ebitda","row_interest"]}
+ },
+ "Liquidity":{
+  current:{label:"Current Ratio",symbol:"Current Assets / Current Liabilities",definition:"Measures short-term liquidity and ability to meet obligations.",calc:v=>(+currentAssetsEl.innerText)/(+clTotalEl.innerText),formula:v=>`${+currentAssetsEl.innerText} / ${+clTotalEl.innerText}`,fields:["row_current_assets","row_cl_total"]},
+  quick:{label:"Quick Ratio (Acid-Test)",symbol:"(Current Assets - Inventory) / Current Liabilities",definition:"Stricter liquidity measure excluding inventory.",calc:v=>(+currentAssetsEl.innerText - +inventoryEl.value)/(+clTotalEl.innerText),formula:v=>`(${+currentAssetsEl.innerText} - ${+inventoryEl.value}) / ${+clTotalEl.innerText}`,fields:["row_current_assets","row_inventory","row_cl_total"]},
+  cash_ratio:{label:"Cash Ratio",symbol:"CFO / Debt",definition:"Measures ability to repay debt using cash flows.",calc:v=>v.cfo/v.debt,formula:v=>`${v.cfo} / ${v.debt}`,fields:["row_cfo","row_debt_bs"]}
+ },
+ "Cash Flow":{
+  cads:{label:"CADS",symbol:"CFO + CFI",definition:"Cash available to service debt after operations and investments.",calc:v=>v.cfo+v.cfi,formula:v=>`${v.cfo} + ${v.cfi}`,fields:["row_cfo","row_cfi"]},
+  dscr:{label:"DSCR",symbol:"CADS / Debt",definition:"Measures ability to cover debt obligations from cash flow.",calc:v=>(v.cfo+v.cfi)/v.debt,formula:v=>`(${v.cfo}+${v.cfi}) / ${v.debt}`,fields:["row_cfo","row_cfi","row_debt_bs"]},
+  fcf:{label:"FCF",symbol:"CFO + CFI + CFF",definition:"Net cash generated after all activities.",calc:v=>v.cfo+v.cfi+v.cff,formula:v=>`${v.cfo} + ${v.cfi} + ${v.cff}`,fields:["row_cfo","row_cfi","row_cff"]},
+  fcf_conv:{label:"FCF Conversion",symbol:"FCF / EBITDA",definition:"Shows how efficiently EBITDA converts into cash.",calc:v=>(v.cfo+v.cfi+v.cff)/v.ebitda,formula:v=>`(${v.cfo}+${v.cfi}+${v.cff}) / ${v.ebitda}`,fields:["row_cfo","row_cfi","row_cff","row_ebitda"]},
+  ocf_sales:{label:"OCF / Sales",symbol:"CFO / Revenue",definition:"Measures cash generation relative to sales.",calc:v=>v.cfo/v.revenue,formula:v=>`${v.cfo} / ${v.revenue}`,fields:["row_cfo","row_revenue"]},
+  ocf_debt:{label:"OCF / Debt",symbol:"CFO / Debt",definition:"Shows ability to repay debt using operating cash flow.",calc:v=>v.cfo/v.debt,formula:v=>`${v.cfo} / ${v.debt}`,fields:["row_cfo","row_debt_bs"]}
+ },
+ "Efficiency":{
+  inv_turn:{label:"Inventory Turnover",symbol:"COGS / Inventory",definition:"Measures how quickly inventory is sold.",calc:v=>+cogsEl.value/+inventoryEl.value,formula:v=>`${+cogsEl.value} / ${+inventoryEl.value}`,fields:["row_cogs","row_inventory"]},
+  dio:{label:"Days Inventory Outstanding",symbol:"(Inventory / COGS) * 365",definition:"Average number of days inventory is held.",calc:v=>(+inventoryEl.value/+cogsEl.value)*365,formula:v=>`(${+inventoryEl.value} / ${+cogsEl.value}) * 365`,fields:["row_inventory","row_cogs"]},
+  ar_turn:{label:"Receivables Turnover",symbol:"Revenue / AR",definition:"How efficiently receivables are collected.",calc:v=>v.revenue/+arEl.value,formula:v=>`${v.revenue} / ${+arEl.value}`,fields:["row_revenue","row_ar"]},
+  dso:{label:"Days Sales Outstanding",symbol:"(AR / Revenue) * 365",definition:"Average collection period.",calc:v=>(+arEl.value/v.revenue)*365,formula:v=>`(${+arEl.value} / ${v.revenue}) * 365`,fields:["row_ar","row_revenue"]},
+  ap_turn:{label:"Payables Turnover",symbol:"COGS / AP",definition:"How quickly payables are paid.",calc:v=>+cogsEl.value/+apEl.value,formula:v=>`${+cogsEl.value} / ${+apEl.value}`,fields:["row_cogs","row_ap"]},
+  dpo:{label:"Days Payables Outstanding",symbol:"(AP / COGS) * 365",definition:"Average payment period.",calc:v=>(+apEl.value/+cogsEl.value)*365,formula:v=>`(${+apEl.value} / ${+cogsEl.value}) * 365`,fields:["row_ap","row_cogs"]},
+  asset_turn:{label:"Asset Turnover",symbol:"Revenue / Assets",definition:"Efficiency of asset usage.",calc:v=>v.revenue/v.assets,formula:v=>`${v.revenue} / ${v.assets}`,fields:["row_revenue","row_assets"]},
+  fa_turn:{label:"Fixed Asset Turnover",symbol:"Revenue / PPE",definition:"Efficiency of fixed asset usage.",calc:v=>v.revenue/+ppeEl.value,formula:v=>`${v.revenue} / ${+ppeEl.value}`,fields:["row_revenue","row_ppe"]},
+  wc_turn:{label:"Working Capital Turnover",symbol:"Revenue / Working Capital",definition:"Efficiency of working capital usage.",calc:v=>v.revenue/((+currentAssetsEl.innerText)-(+clTotalEl.innerText)),formula:v=>`${v.revenue} / (${+currentAssetsEl.innerText} - ${+clTotalEl.innerText})`,fields:["row_current_assets","row_cl_total","row_revenue"]}
+ },
+ "Capital Structure":{
+  debt_cap:{label:"Debt / Capital",symbol:"Debt / (Debt + Equity)",definition:"Share of capital financed by debt.",calc:v=>v.debt/(v.debt+v.equity),formula:v=>`${v.debt} / (${v.debt}+${v.equity})`,fields:["row_debt_bs","row_equity"]},
+  equity_ratio:{label:"Equity Ratio",symbol:"Equity / Assets",definition:"Proportion of assets financed by equity.",calc:v=>v.equity/v.assets,formula:v=>`${v.equity} / ${v.assets}`,fields:["row_equity","row_assets"]}
+ }
+};
+
+function populate(){
+ ratioSelect.innerHTML='';
+ Object.entries(ratios).forEach(([g,items])=>{
+  const og=document.createElement('optgroup');
+  og.label=g;
+  Object.entries(items).forEach(([k,r])=>{
+   const o=document.createElement('option');
+   o.value=k;
+   o.textContent=r.label;
+   og.appendChild(o);
+  });
+  ratioSelect.appendChild(og);
+ });
+}
+
+function getVals(){
+ return{
+  revenue:+revenueEl.value,
+  gross:+grossEl.innerText,
+  ebitda:+ebitdaEl.innerText,
+  ebit:+ebitEl.innerText,
+  ni:+netIncomeEl.innerText,
+  debt:+debtEl.value,
+  equity:+equityEl.value,
+  assets:+assetsTotalEl.innerText,
+  interest:+interestEl.value,
+  cfo:+cfoEl.innerText,
+  cfi:+cfiEl.innerText,
+  cff:+cffEl.innerText
+ };
+}
+
+function showRatio(){
+ recalc();
+ clearHighlight();
+ const key=ratioSelect.value;
+ let selected;
+ Object.values(ratios).forEach(g=>{ if(g[key]) selected=g[key]; });
+ if(!selected) return;
+
+ const v=getVals();
+ const symbolic = selected.symbol ? `${selected.label} = ${selected.symbol}` : selected.label;
+ const numeric = selected.formula ? selected.formula(v) : '';
+
+ document.getElementById('formula').innerText = symbolic + (numeric ? `\n= ${numeric}` : '');
+ document.getElementById('value').innerText = '= ' + selected.calc(v).toFixed(2);
+ document.getElementById('definition').innerText = selected.definition || '';
+
+ selected.fields.forEach(f=>document.getElementById(f).classList.add('highlight'));
+
+}
+
+// elements
+const revenueEl=document.getElementById('revenue');
+const cogsEl=document.getElementById('cogs');
+const opexEl=document.getElementById('opex');
+const depEl=document.getElementById('dep');
+const interestEl=document.getElementById('interest');
+const taxEl=document.getElementById('tax');
+
+const grossEl=document.getElementById('gross');
+const ebitdaEl=document.getElementById('ebitda');
+const ebitEl=document.getElementById('ebit');
+const ebtEl=document.getElementById('ebt');
+const netIncomeEl=document.getElementById('netIncome');
+
+const cfNiEl=document.getElementById('cf_ni');
+const cfDepEl=document.getElementById('cf_dep');
+const cfoEl=document.getElementById('cfo');
+const cfiEl=document.getElementById('cfi');
+const cffEl=document.getElementById('cff');
+
+// Balance sheet elements
+const cashEl=document.getElementById('cash');
+const arEl=document.getElementById('ar');
+const inventoryEl=document.getElementById('inventory');
+const otherCaEl=document.getElementById('other_ca');
+const ppeEl=document.getElementById('ppe');
+const intangiblesEl=document.getElementById('intangibles');
+const otherNcaEl=document.getElementById('other_nca');
+const apEl=document.getElementById('ap');
+const otherClEl=document.getElementById('other_cl');
+const otherNclEl=document.getElementById('other_ncl');
+
+const currentAssetsEl=document.getElementById('current_assets');
+const ncaTotalEl=document.getElementById('nca_total');
+const assetsTotalEl=document.getElementById('assets_total');
+const clTotalEl=document.getElementById('cl_total');
+const nclTotalEl=document.getElementById('ncl_total');
+const liabilitiesTotalEl=document.getElementById('liabilities_total');
+
+const wc_ar=document.getElementById('wc_ar');
+const wc_inv=document.getElementById('wc_inv');
+const wc_ap=document.getElementById('wc_ap');
+const capex=document.getElementById('capex');
+const debt_cf=document.getElementById('debt_cf');
+const div=document.getElementById('div');
+
+const debtEl=document.getElementById('debt');
+const equityEl=document.getElementById('equity');
+const ratioSelect=document.getElementById('ratioSelect');
+
+populate();
+recalc();
+
+// 🔁 Auto-update when inputs change
+
+// Listen to all inputs
+Array.from(document.querySelectorAll('input')).forEach(el=>{
+ el.addEventListener('input', ()=>{
+  recalc();
+  if(ratioSelect.value) showRatio();
+ });
+});
+
+// Basic runtime checks
+console.assert(!isNaN(+document.getElementById('revenue').value), 'Revenue should be numeric');
+recalc();
+console.assert(document.getElementById('netIncome').innerText !== '', 'Net Income should compute');
+  </script>
+  <footer style="margin:40px auto 20px;max-width:920px;text-align:center;font-size:12px;color:#777;font-style:italic;">
+    © Quantik.org. All rights reserved. This model, including its code and associated intellectual property, is the exclusive property of Quantik.org and may not be copied, distributed, or replicated without prior written consent. Use of this calculator implies acceptance of these terms.
+  </footer>
+</body>
+</html>
